@@ -19,40 +19,87 @@ async function checkPassword(u, pass) {
   if (u.hashAlgo === 'sha256') return (await sha256Hex(pass)) === u.passHash;
   return simpleHash(pass) === u.passHash;
 }
+function seededRand(seed) { let s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const SEED_FIRST = ['Rida', 'Sally', 'Budi', 'Dewi', 'Andi', 'Maya', 'Rian', 'Kirana', 'Fikri', 'Sinta', 'Agus', 'Putri', 'Rizky', 'Nadia', 'Hendra', 'Lestari', 'Bambang', 'Ratna', 'Yoga', 'Intan'];
+const SEED_LAST = ['Pratama', 'Santoso', 'Wijaya', 'Kusuma', 'Saputra', 'Nugroho', 'Rahmawati', 'Hidayat', 'Gunawan', 'Puspita', 'Anggraini', 'Setiawan', 'Maharani', 'Firmansyah', 'Utama'];
+const SEED_TITLES = ['Shipping update', 'How to use', 'Release notes', 'A quick guide to', 'Behind the scenes:', 'Getting started with', 'What changed in', 'Notes on'];
+const SEED_TOPICS = ['realtime', 'edge functions', 'storage', 'auth', 'SQL', 'policies', 'migrations', 'the dashboard'];
+const SEED_PRODUCTS = ['Kopi Gayo', 'Leather Bag', 'Ceramic Mug', 'Notebook', 'Headphones', 'Tote Bag', 'Desk Lamp', 'Water Bottle', 'Keyboard', 'Backpack'];
+const SEED_STATUSES = ['paid', 'processing', 'shipped'];
+function capRole(i) { return i % 17 === 0 ? 'admin' : (i % 5 === 0 ? 'editor' : 'user'); }
 function seed() {
+  const profileRows = [
+    { id: 1, name: 'Rida', email: 'rida@sallybaas.app', role: 'admin' },
+    { id: 2, name: 'Sally', email: 'sally@sallybaas.app', role: 'editor' },
+    { id: 3, name: 'Budi', email: 'budi@sallybaas.app', role: 'user' },
+    { id: 4, name: 'Dewi', email: 'dewi@sallybaas.app', role: 'admin' },
+    { id: 5, name: 'Andi', email: 'andi@sallybaas.app', role: 'user' },
+    { id: 6, name: 'Maya', email: 'maya@sallybaas.app', role: 'editor' },
+    { id: 7, name: 'Rian', email: 'rian@sallybaas.app', role: 'user' },
+    { id: 8, name: 'Kirana', email: 'kirana@sallybaas.app', role: 'user' } ];
+  const rnd = seededRand(20261208);
+  for (let i = 9; i <= 2400; i++) {
+    const f = SEED_FIRST[i % SEED_FIRST.length], l = SEED_LAST[Math.floor(rnd() * SEED_LAST.length)];
+    profileRows.push({ id: i, name: f + ' ' + l, email: (f + '.' + l).toLowerCase() + i + '@sallybaas.app', role: capRole(i) });
+  }
+  const postRows = [
+    { id: 1, title: 'Hello Sally BaaS', author: 'Rida', likes: 42 },
+    { id: 2, title: 'Realtime is fun', author: 'Sally', likes: 18 },
+    { id: 3, title: 'Shipping the new dashboard', author: 'Dewi', likes: 67 },
+    { id: 4, title: 'How Edge Functions work', author: 'Maya', likes: 31 },
+    { id: 5, title: 'SQL tips for beginners', author: 'Andi', likes: 24 },
+    { id: 6, title: 'Storage buckets explained', author: 'Rida', likes: 55 } ];
+  for (let i = 7; i <= 1800; i++) {
+    postRows.push({ id: i, title: SEED_TITLES[i % SEED_TITLES.length] + ' ' + SEED_TOPICS[i % SEED_TOPICS.length] + ' #' + i, author: SEED_FIRST[i % SEED_FIRST.length], likes: Math.floor(rnd() * 200) });
+  }
+  const productRows = [
+    { id: 1, name: 'Kopi Gayo 250g', price: 85000, stock: 120 },
+    { id: 2, name: 'Leather Bag', price: 450000, stock: 15 },
+    { id: 3, name: 'Ceramic Mug', price: 95000, stock: 240 },
+    { id: 4, name: 'Notebook', price: 45000, stock: 320 },
+    { id: 5, name: 'Headphone', price: 890000, stock: 40 },
+    { id: 6, name: 'Tote Bag', price: 120000, stock: 85 } ];
+  for (let i = 7; i <= 600; i++) {
+    productRows.push({ id: i, name: SEED_PRODUCTS[i % SEED_PRODUCTS.length] + ' ' + (100 + (i % 40)), price: 25000 + Math.floor(rnd() * 900000), stock: Math.floor(rnd() * 400) });
+  }
+  const orderRows = [
+    { id: 1, customer: 'Dewi', total: 250000, status: 'paid' },
+    { id: 2, customer: 'Budi', total: 85000, status: 'processing' },
+    { id: 3, customer: 'Sally', total: 450000, status: 'paid' },
+    { id: 4, customer: 'Andi', total: 175000, status: 'paid' },
+    { id: 5, customer: 'Maya', total: 920000, status: 'shipped' },
+    { id: 6, customer: 'Rian', total: 64000, status: 'processing' } ];
+  for (let i = 7; i <= 4800; i++) {
+    orderRows.push({ id: i, customer: SEED_FIRST[i % SEED_FIRST.length], total: 15000 + Math.floor(rnd() * 1200000), status: SEED_STATUSES[i % 3] });
+  }
+  const eventRows = [];
+  for (let i = 1; i <= 1200; i++) {
+    eventRows.push({ id: i, type: ['login', 'order', 'upload', 'deploy', 'invite'][i % 5], detail: 'Event #' + i + ' — ' + SEED_TOPICS[i % SEED_TOPICS.length], created: '2026-12-0' + (1 + (i % 7)) });
+  }
+  const fileList = [
+    { name: 'avatar-rida.png', bucket: 'avatars', size: '48 KB', sizeBytes: 49152, type: 'image/png', data: null, created: '2026-12-05' },
+    { name: 'avatar-sally.png', bucket: 'avatars', size: '52 KB', sizeBytes: 53248, type: 'image/png', data: null, created: '2026-12-06' },
+    { name: 'welcome-guide.pdf', bucket: 'uploads', size: '210 KB', sizeBytes: 215040, type: 'application/pdf', data: null, created: '2026-12-04' },
+    { name: 'price-list.csv', bucket: 'uploads', size: '12 KB', sizeBytes: 12288, type: 'text/csv', data: null, created: '2026-12-07' },
+    { name: 'banner-hero.jpg', bucket: 'media', size: '320 KB', sizeBytes: 327680, type: 'image/jpeg', data: null, created: '2026-12-03' },
+    { name: 'release-notes.txt', bucket: 'media', size: '4 KB', sizeBytes: 4096, type: 'text/plain', data: null, created: '2026-12-08' } ];
+  const frnd = seededRand(77);
+  for (let i = 1; i <= 14; i++) {
+    const mb = 70 + Math.floor(frnd() * 80);
+    fileList.push({ name: 'launch-video-' + String(i).padStart(2, '0') + '.mp4', bucket: 'uploads', size: mb + ' MB', sizeBytes: mb * 1048576, type: 'video/mp4', data: null, created: '2026-12-0' + (1 + (i % 7)) });
+  }
+  for (let i = 1; i <= 12; i++) {
+    const mb = 8 + Math.floor(frnd() * 18);
+    fileList.push({ name: 'campaign-' + String(i).padStart(2, '0') + '.jpg', bucket: 'media', size: mb + ' MB', sizeBytes: mb * 1048576, type: 'image/jpeg', data: null, created: '2026-12-0' + (1 + (i % 7)) });
+  }
   return {
     project: { name: 'my-awesome-app', url: 'https://my-awesome-app.sallybaas.app', region: 'Singapore (ap-southeast-1)', plan: 'PRO', anon: 'sally-anon-eyJhbGciOiJIUzI1NiJ9.my-awesome-app.anon', service: 'sally-service-eyJhbGciOiJIUzI1NiJ9.my-awesome-app.service' },
     tables: {
-      profiles: { columns: [{ name: 'id', type: 'integer' }, { name: 'name', type: 'text' }, { name: 'email', type: 'text' }, { name: 'role', type: 'text' }], rows: [
-        { id: 1, name: 'Rida', email: 'rida@sallybaas.app', role: 'admin' },
-        { id: 2, name: 'Sally', email: 'sally@sallybaas.app', role: 'editor' },
-        { id: 3, name: 'Budi', email: 'budi@sallybaas.app', role: 'user' },
-        { id: 4, name: 'Dewi', email: 'dewi@sallybaas.app', role: 'admin' },
-        { id: 5, name: 'Andi', email: 'andi@sallybaas.app', role: 'user' },
-        { id: 6, name: 'Maya', email: 'maya@sallybaas.app', role: 'editor' },
-        { id: 7, name: 'Rian', email: 'rian@sallybaas.app', role: 'user' },
-        { id: 8, name: 'Kirana', email: 'kirana@sallybaas.app', role: 'user' } ] },
-      posts: { columns: [{ name: 'id', type: 'integer' }, { name: 'title', type: 'text' }, { name: 'author', type: 'text' }, { name: 'likes', type: 'integer' }], rows: [
-        { id: 1, title: 'Hello Sally BaaS', author: 'Rida', likes: 42 },
-        { id: 2, title: 'Realtime is fun', author: 'Sally', likes: 18 },
-        { id: 3, title: 'Shipping the new dashboard', author: 'Dewi', likes: 67 },
-        { id: 4, title: 'How Edge Functions work', author: 'Maya', likes: 31 },
-        { id: 5, title: 'SQL tips for beginners', author: 'Andi', likes: 24 },
-        { id: 6, title: 'Storage buckets explained', author: 'Rida', likes: 55 } ] },
-      products: { columns: [{ name: 'id', type: 'integer' }, { name: 'name', type: 'text' }, { name: 'price', type: 'integer' }, { name: 'stock', type: 'integer' }], rows: [
-        { id: 1, name: 'Kopi Gayo 250g', price: 85000, stock: 120 },
-        { id: 2, name: 'Leather Bag', price: 450000, stock: 15 },
-        { id: 3, name: 'Ceramic Mug', price: 95000, stock: 240 },
-        { id: 4, name: 'Notebook', price: 45000, stock: 320 },
-        { id: 5, name: 'Headphone', price: 890000, stock: 40 },
-        { id: 6, name: 'Tote Bag', price: 120000, stock: 85 } ] },
-      orders: { columns: [{ name: 'id', type: 'integer' }, { name: 'customer', type: 'text' }, { name: 'total', type: 'integer' }, { name: 'status', type: 'text' }], rows: [
-        { id: 1, customer: 'Dewi', total: 250000, status: 'paid' },
-        { id: 2, customer: 'Budi', total: 85000, status: 'processing' },
-        { id: 3, customer: 'Sally', total: 450000, status: 'paid' },
-        { id: 4, customer: 'Andi', total: 175000, status: 'paid' },
-        { id: 5, customer: 'Maya', total: 920000, status: 'shipped' },
-        { id: 6, customer: 'Rian', total: 64000, status: 'processing' } ] }
+      profiles: { columns: [{ name: 'id', type: 'integer' }, { name: 'name', type: 'text' }, { name: 'email', type: 'text' }, { name: 'role', type: 'text' }], rows: profileRows },
+      posts: { columns: [{ name: 'id', type: 'integer' }, { name: 'title', type: 'text' }, { name: 'author', type: 'text' }, { name: 'likes', type: 'integer' }], rows: postRows },
+      products: { columns: [{ name: 'id', type: 'integer' }, { name: 'name', type: 'text' }, { name: 'price', type: 'integer' }, { name: 'stock', type: 'integer' }], rows: productRows },
+      orders: { columns: [{ name: 'id', type: 'integer' }, { name: 'customer', type: 'text' }, { name: 'total', type: 'integer' }, { name: 'status', type: 'text' }], rows: orderRows },
+      events: { columns: [{ name: 'id', type: 'integer' }, { name: 'type', type: 'text' }, { name: 'detail', type: 'text' }, { name: 'created', type: 'date' }], rows: eventRows }
     },
     users: [
       { id: 1, name: 'Fikri', email: 'fikri@sallybaas.app', provider: 'google', confirmed: true, created: '2026-12-01', role: 'owner', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
@@ -65,13 +112,7 @@ function seed() {
       { id: 8, name: 'Kirana', email: 'kirana@sallybaas.app', provider: 'email', confirmed: false, created: '2026-12-07', role: 'viewer', passHash: simpleHash('sally123'), hashAlgo: 'simple' } ],
     session: { email: 'fikri@sallybaas.app', name: 'Fikri', role: 'owner' },
     buckets: [ { name: 'avatars', public: true }, { name: 'uploads', public: false }, { name: 'media', public: true } ],
-    files: [
-      { name: 'avatar-rida.png', bucket: 'avatars', size: '48 KB', sizeBytes: 49152, type: 'image/png', data: null, created: '2026-12-05' },
-      { name: 'avatar-sally.png', bucket: 'avatars', size: '52 KB', sizeBytes: 53248, type: 'image/png', data: null, created: '2026-12-06' },
-      { name: 'welcome-guide.pdf', bucket: 'uploads', size: '210 KB', sizeBytes: 215040, type: 'application/pdf', data: null, created: '2026-12-04' },
-      { name: 'price-list.csv', bucket: 'uploads', size: '12 KB', sizeBytes: 12288, type: 'text/csv', data: null, created: '2026-12-07' },
-      { name: 'banner-hero.jpg', bucket: 'media', size: '320 KB', sizeBytes: 327680, type: 'image/jpeg', data: null, created: '2026-12-03' },
-      { name: 'release-notes.txt', bucket: 'media', size: '4 KB', sizeBytes: 4096, type: 'text/plain', data: null, created: '2026-12-08' } ],
+    files: fileList,
     channels: [ { name: 'room-1', subs: 3 }, { name: 'posts-changes', subs: 12 }, { name: 'orders-live', subs: 8 }, { name: 'presence', subs: 5 }, { name: 'notifications', subs: 21 } ],
     presence: [ { name: 'Rida', status: 'online' }, { name: 'Sally', status: 'online' }, { name: 'Dewi', status: 'online' }, { name: 'Maya', status: 'online' }, { name: 'Andi', status: 'online' } ],
     broadcasts: [],
@@ -160,7 +201,8 @@ try { db = JSON.parse(localStorage.getItem(LS)) || seed(); } catch (e) { db = se
     }
   });
   const f = fresh;
-  const mergeRows = (table, rows) => { if (!db.tables[table]) db.tables[table] = f.tables[table]; else rows.forEach(r => { if (!db.tables[table].rows.some(x => x.id === r.id)) db.tables[table].rows.push(r); }); };
+  const mergeRows = (table, rows) => { if (!db.tables[table]) db.tables[table] = f.tables[table]; else { const ids = new Set(db.tables[table].rows.map(x => x.id)); rows.forEach(r => { if (!ids.has(r.id)) { db.tables[table].rows.push(r); ids.add(r.id); } }); } };
+  if (!db.tables.events) db.tables.events = f.tables.events;
   mergeRows('profiles', f.tables.profiles.rows);
   mergeRows('posts', f.tables.posts.rows);
   mergeRows('products', f.tables.products.rows);
@@ -182,11 +224,10 @@ try { db = JSON.parse(localStorage.getItem(LS)) || seed(); } catch (e) { db = se
   if (!db.logs || !db.logs.length) db.logs = f.logs;
   if (!db.sqlHistory || !db.sqlHistory.length) db.sqlHistory = f.sqlHistory;
   if (!db.backups || !db.backups.length) {
-    const snap = JSON.stringify(db, null, 2);
     db.backups = [
-      { name: 'sally-baas-backup-2026-12-08.json', created: '2026-12-08 08:30', size: (snap.length / 1024).toFixed(1) + ' KB', data: snap },
-      { name: 'sally-baas-backup-2026-12-07.json', created: '2026-12-07 18:12', size: (snap.length / 1024).toFixed(1) + ' KB', data: snap },
-      { name: 'sally-baas-backup-2026-12-06.json', created: '2026-12-06 09:05', size: (snap.length / 1024).toFixed(1) + ' KB', data: snap }
+      { name: 'sally-baas-backup-2026-12-08.json', created: '2026-12-08 08:30', size: fmtMB(databaseBytes()), data: null },
+      { name: 'sally-baas-backup-2026-12-07.json', created: '2026-12-07 18:12', size: fmtMB(databaseBytes()), data: null },
+      { name: 'sally-baas-backup-2026-12-06.json', created: '2026-12-06 09:05', size: fmtMB(databaseBytes()), data: null }
     ];
   }
   if ((db.totalReq || 0) < 10000) db.totalReq = 48210;
@@ -225,7 +266,7 @@ function planLimits() {
   const p = db.project.plan || 'PRO';
   if (p === 'TEAM') return { label: 'TEAM', dbMB: 2048, storageGB: 10, api: 10000000 };
   if (p === 'ENTERPRISE') return { label: 'ENTERPRISE', dbMB: 10240, storageGB: 100, api: 100000000 };
-  return { label: 'PRO', dbMB: 512, storageGB: 1, api: 1000000 };
+  return { label: 'PRO', dbMB: 512, storageGB: 5, api: 1000000 };
 }
 function currentRole() {
   if (db.session && db.session.role) return db.session.role;
@@ -281,8 +322,6 @@ function applyRoleFilter() {
     const group = l.nextElementSibling;
     l.style.display = group ? '' : 'none';
   });
-  const roleEl = $('sidebarRole');
-  if (roleEl) roleEl.textContent = role;
 }
 function showPage(p) {
   if (!pageAllowed(p)) { toast('Your role cannot open this page'); p = 'overview'; }
@@ -312,46 +351,128 @@ function showPage(p) {
 function toggleSidebar() { $('sidebar').classList.toggle('open'); $('sidebarOverlay').classList.toggle('show', $('sidebar').classList.contains('open')); }
 function closeSidebar() { const s = $('sidebar'); if (s) s.classList.remove('open'); const o = $('sidebarOverlay'); if (o) o.classList.remove('show'); }
 
-/* ---------- Overview + real-time traffic ---------- */
-let chartData = Array.from({ length: 60 }, () => ({ get: 20 + Math.random() * 40, post: 5 + Math.random() * 15, rt: 2 + Math.random() * 8, err: Math.random() < .1 ? 2 : 0 }));
+/* ---------- Overview + real-time traffic (regime model) ----------
+   Traffic moves like real production traffic: a slow wave that rises and
+   falls over minutes, regimes that last seconds to tens of seconds with
+   smooth transitions between them, plus occasional surges, quiet gaps
+   and short error clusters — never one flat stream. */
+const TRAFFIC_REGIMES = {
+  quiet:  { min: 3,   max: 12,  dur: [8, 25],  next: ['calm', 'normal'] },
+  calm:   { min: 10,  max: 30,  dur: [10, 30], next: ['quiet', 'normal', 'busy'] },
+  normal: { min: 40,  max: 95,  dur: [12, 35], next: ['calm', 'busy', 'quiet'] },
+  busy:   { min: 120, max: 220, dur: [8, 20],  next: ['normal', 'spike', 'calm'] },
+  spike:  { min: 250, max: 400, dur: [4, 10],  next: ['busy', 'normal'] }
+};
+function pickRegimeTarget(r) { const g = TRAFFIC_REGIMES[r]; return g.min + Math.random() * (g.max - g.min); }
+function pickRegimeDuration(r) { const g = TRAFFIC_REGIMES[r]; return Math.round(g.dur[0] + Math.random() * (g.dur[1] - g.dur[0])); }
+let traffic = { regime: 'normal', target: 60, current: 55, ticksLeft: 15, wave: Math.random() * Math.PI * 2, errorBurst: 0, deployBoost: 0, quietGap: 0 };
+function setRegime(r, reason) {
+  traffic.regime = r; traffic.target = pickRegimeTarget(r); traffic.ticksLeft = pickRegimeDuration(r);
+  if (reason) log('GET', 'Traffic ' + r + ' — ' + reason);
+}
+let chartData = Array.from({ length: 60 }, () => ({ get: 20 + Math.random() * 40, post: 5 + Math.random() * 15, rt: 2 + Math.random() * 8, err: 0 }));
 let reqSec = 0;
+function chartMax() {
+  let m = 80;
+  chartData.forEach(d => { const s = d.get + d.post + d.rt + d.err; if (s > m) m = s; });
+  return m;
+}
 function drawChart() {
   const c = $('trafficChart'); if (!c || !c.offsetWidth) return;
   const ctx = c.getContext('2d'); const W = c.width = c.offsetWidth * 2, H = c.height = 360;
+  const max = chartMax();
   ctx.clearRect(0, 0, W, H); ctx.strokeStyle = '#222';
   for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(0, H * i / 5); ctx.lineTo(W, H * i / 5); ctx.stroke(); }
   [['get', '#3ecf8e'], ['post', '#3b82f6'], ['rt', '#f59e0b'], ['err', '#ef4444']].forEach(([k, col]) => {
     ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = 3;
-    chartData.forEach((d, i) => { const x = i / (chartData.length - 1) * W, y = H - (d[k] / 80) * H; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    chartData.forEach((d, i) => { const x = i / (chartData.length - 1) * W, y = H - (d[k] / max) * H * 0.95; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.stroke();
   });
 }
+function trafficEvent() {
+  const roll = Math.random();
+  if (traffic.errorBurst > 0) return;
+  if (roll < 0.02) { traffic.errorBurst = 3 + Math.floor(Math.random() * 4); log('ERROR', 'Error cluster — elevated 500/429 responses'); }
+  else if (roll < 0.035) { traffic.deployBoost = 6; setRegime('busy', 'rising after a deploy'); log('POST', 'Deploy finished — traffic rising'); }
+  else if (roll < 0.05) { setRegime('spike', 'short surge'); }
+  else if (roll < 0.06) { traffic.quietGap = 2; setRegime('quiet', 'sudden quiet gap'); }
+}
 function tick() {
-  const d = { get: 20 + Math.random() * 50, post: 5 + Math.random() * 20, rt: 2 + Math.random() * 10, err: Math.random() < .08 ? 3 : 0 };
-  chartData.push(d); chartData.shift(); reqSec = Math.round(d.get + d.post + d.rt);
+  traffic.wave += 0.02;
+  trafficEvent();
+  if (traffic.errorBurst > 0) traffic.errorBurst--;
+  if (traffic.deployBoost > 0) traffic.deployBoost--;
+  if (traffic.quietGap > 0) { traffic.quietGap--; traffic.target = Math.min(traffic.target, 8); }
+  traffic.ticksLeft--;
+  if (traffic.ticksLeft <= 0) {
+    const next = TRAFFIC_REGIMES[traffic.regime].next;
+    setRegime(next[Math.floor(Math.random() * next.length)]);
+  }
+  const waveFactor = 1 + 0.35 * Math.sin(traffic.wave);
+  let goal = traffic.target * waveFactor;
+  if (traffic.deployBoost > 0) goal *= 1.6;
+  traffic.current += (goal - traffic.current) * 0.25 + (Math.random() - 0.5) * goal * 0.08;
+  traffic.current = Math.max(1, traffic.current);
+  const load = Math.min(1, traffic.current / 400);
+  const postShare = 0.16 + load * 0.18, rtShare = 0.05 + load * 0.09;
+  const post = Math.round(traffic.current * postShare * (0.9 + Math.random() * 0.2));
+  const rt = Math.round(traffic.current * rtShare * (0.9 + Math.random() * 0.2));
+  const get = Math.max(1, Math.round(traffic.current - post - rt));
+  const err = traffic.errorBurst > 0 ? 2 + Math.floor(Math.random() * 8) : (Math.random() < 0.02 ? 1 : 0);
+  const d = { get, post, rt, err };
+  chartData.push(d); chartData.shift(); reqSec = get + post + rt;
   const r = $('reqPerSec'); if (r) r.textContent = reqSec;
-  db.totalReq = (db.totalReq || 0) + reqSec; save(); updateStats(); drawChart();
-  const methods = ['GET', 'POST', 'GET', 'GET', 'POST']; const m = methods[Math.floor(Math.random() * methods.length)];
-  const paths = ['/rest/v1/profiles', '/rest/v1/posts', '/rest/v1/orders', '/auth/v1/token', '/storage/v1/object/avatars', '/realtime/v1/websocket'];
+  db.totalReq = (db.totalReq || 0) + reqSec;
+  db.trafficBytes = (db.trafficBytes || 0) + Math.round(reqSec * 35);
+  save(); updateStats(); drawChart();
+  const lines = traffic.regime === 'spike' || traffic.regime === 'busy' ? 2 + Math.floor(Math.random() * 3)
+    : traffic.regime === 'quiet' ? (Math.random() < 0.4 ? 1 : 0)
+    : Math.floor(Math.random() * 3);
+  for (let i = 0; i < lines; i++) pushLiveLog(load);
+}
+function pushLiveLog(load) {
+  const heavy = Math.random() < (0.25 + load * 0.45);
+  const m = heavy ? 'POST' : (Math.random() < 0.7 ? 'GET' : 'POST');
+  const paths = m === 'POST'
+    ? ['/rest/v1/orders', '/rest/v1/posts', '/auth/v1/token', '/functions/v1/check-api-key', '/storage/v1/object/uploads']
+    : ['/rest/v1/profiles', '/rest/v1/posts', '/rest/v1/products', '/rest/v1/orders', '/realtime/v1/websocket', '/storage/v1/object/avatars'];
   const p = paths[Math.floor(Math.random() * paths.length)];
-  const line = '<div class="log-line"><span class="m-' + (m === 'GET' ? 'get' : 'post') + '">' + m + '</span> ' + p + ' <span style="color:#6b7280">' + Math.round(20 + Math.random() * 180) + 'ms • ' + new Date().toLocaleTimeString('en-GB') + '</span></div>';
+  const status = traffic.errorBurst > 0
+    ? ['500', '429', '500', '404'][Math.floor(Math.random() * 4)]
+    : (Math.random() < 0.9 ? (Math.random() < 0.85 ? '200' : '201') : (Math.random() < 0.5 ? '400' : '404'));
+  const ms = traffic.errorBurst > 0 ? Math.round(400 + Math.random() * 500)
+    : Math.round(15 + load * 400 + Math.random() * 120);
+  const line = '<div class="log-line"><span class="m-' + (m === 'GET' ? 'get' : 'post') + '">' + m + '</span> ' + p + ' <span style="color:#6b7280">' + ms + 'ms • ' + status + ' • ' + new Date().toLocaleTimeString('en-GB') + '</span></div>';
   const el = $('liveLog'); if (el) { el.insertAdjacentHTML('afterbegin', line); while (el.children.length > 30) el.lastChild.remove(); }
-  if (Math.random() < .3) log(m, m + ' ' + p + ' — 200 OK');
+  if (status !== '200' && status !== '201') log('ERROR', m + ' ' + p + ' — ' + status);
+  else if (Math.random() < 0.3) log(m, m + ' ' + p + ' — ' + status + ' OK');
 }
 setInterval(tick, 1000);
-function resetChart() { chartData = Array.from({ length: 60 }, () => ({ get: 20 + Math.random() * 40, post: 5 + Math.random() * 15, rt: 2 + Math.random() * 8, err: 0 })); drawChart(); }
-function simulateTraffic() { for (let i = 0; i < 5; i++) tick(); toast('Traffic generated'); log('POST', 'Manual traffic burst — 5 bursts'); }
+function resetChart() { chartData = Array.from({ length: 60 }, () => ({ get: 20 + Math.random() * 40, post: 5 + Math.random() * 15, rt: 2 + Math.random() * 8, err: 0 })); traffic.current = 55; traffic.target = 60; drawChart(); }
+function simulateTraffic() { setRegime('spike', 'manual surge'); traffic.ticksLeft = 8; toast('Traffic surge started'); log('POST', 'Manual traffic surge — spike regime'); }
 function totalRows() { return Object.values(db.tables).reduce((a, t) => a + t.rows.length, 0); }
-function storageBytes() { return db.files.reduce((a, f) => a + (f.sizeBytes || 0), 0); }
-function fmtKB(b) { if (b >= 1048576) return (b / 1048576).toFixed(2) + ' MB'; if (b >= 1024) return (b / 1024).toFixed(1) + ' KB'; return b + ' B'; }
+function storageBytes() { return db.files.reduce((a, f) => a + (f.sizeBytes || 0), 0) + (db.trafficBytes || 0); }
+function fmtKB(b) { if (b >= 1073741824) return (b / 1073741824).toFixed(2) + ' GB'; if (b >= 1048576) return (b / 1048576).toFixed(2) + ' MB'; if (b >= 1024) return (b / 1024).toFixed(1) + ' KB'; return b + ' B'; }
+function fmtMB(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+/* Database size model: rows x average stored row size (including content),
+   plus a base for the system catalog and WAL, plus 35% index overhead.
+   Grows slowly with traffic and with every inserted row. */
+const ROW_BYTES = { profiles: 4800, posts: 12000, products: 3200, orders: 9600, events: 6400 };
+const DB_BASE_BYTES = 80 * 1024 * 1024;
+function databaseBytes() {
+  let bytes = DB_BASE_BYTES;
+  Object.entries(db.tables).forEach(([n, t]) => { bytes += t.rows.length * (ROW_BYTES[n] || 1000); });
+  return Math.round(bytes * 1.35) + (db.trafficBytes || 0);
+}
 function updateStats() {
   const rows = totalRows();
+  const dbBytes = databaseBytes();
   $('statReq').textContent = (db.totalReq || 0).toLocaleString('en-US');
-  $('statRows').textContent = rows + ' rows total'; $('statDb').textContent = fmtKB(JSON.stringify(db.tables).length);
+  $('statRows').textContent = rows.toLocaleString('en-US') + ' rows total'; $('statDb').textContent = fmtMB(dbBytes);
   $('statUsers').textContent = db.users.length; $('authCount').textContent = db.users.length;
   $('statStorage').textContent = fmtKB(storageBytes()); $('statFiles').textContent = db.files.length + ' files';
   $('statNewUsers').textContent = '+' + db.users.filter(u => u.created >= '2026-12-01').length + ' this week';
-  $('usagePct').textContent = Math.min(98, Math.round(rows / 5)) + '%'; $('usageFill').style.width = Math.min(98, rows / 5) + '%';
+  $('usagePct').textContent = Math.min(98, Math.round(dbBytes / (512 * 1024 * 1024) * 100)) + '%'; $('usageFill').style.width = Math.min(98, dbBytes / (512 * 1024 * 1024) * 100) + '%';
   $('overviewTables').innerHTML = Object.entries(db.tables).map(([n, t]) => '<div class="table-row"><span><b class="code-col">' + esc(n) + '</b> <small class="code-col" style="color:#9ca3af">' + t.columns.map(c => colDefHtml(c)).join(', ') + '</small></span><span>' + t.rows.length + ' rows</span></div>').join('') || emptyState('No tables yet', 'Create your first table on the Schema page.');
   $('overviewFuncs').innerHTML = db.functions.map(f => '<div class="table-row"><span><b>' + esc(f.name) + '</b></span><span>' + f.runs + 'x run</span></div>').join('') +
     db.migrations.map(m => '<div class="table-row"><span><b>' + esc(m.name) + '</b></span><span class="badge ' + (m.applied ? 'badge-green' : 'badge-amber') + '">' + (m.applied ? 'applied' : 'pending') + '</span></div>').join('');
@@ -381,6 +502,8 @@ function clearRealtimeEvents() { db.broadcasts = []; save(); renderRealtimeEvent
 
 /* ---------- Table Editor + Schema ---------- */
 let currentTable = 'profiles', editingId = null;
+let tablePage = 0; const ROWS_PER_PAGE = 25;
+function setTablePage(n) { tablePage = n; renderTable(); }
 let tableSort = { col: null, dir: 1 };
 function sortTable(col) {
   if (tableSort.col === col) tableSort.dir = tableSort.dir === 1 ? -1 : 1;
@@ -404,7 +527,22 @@ function renderTable() {
     });
   }
   $('dataTable').querySelector('thead').innerHTML = '<tr>' + t.columns.map(c => '<th class="code-col" onclick="sortTable(\'' + esc(c.name) + '\')" style="cursor:pointer">' + colDefHtml(c) + (tableSort.col === c.name ? (tableSort.dir === 1 ? ' ▲' : ' ▼') : '') + '</th>').join('') + '<th></th></tr>';
-  $('dataTable').querySelector('tbody').innerHTML = rows.map(r => '<tr>' + t.columns.map(c => '<td contenteditable onblur="editCell(' + r.id + ',\'' + esc(c.name) + '\',this.textContent)">' + esc(r[c.name]) + '</td>').join('') + '<td><button class="btn btn-sm" onclick="deleteRow(' + r.id + ')">Delete</button></td></tr>').join('') || '<tr><td colspan="' + (t.columns.length + 1) + '">No matching rows.</td></tr>';
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / ROWS_PER_PAGE));
+  if (tablePage >= pages) tablePage = pages - 1;
+  if (tablePage < 0) tablePage = 0;
+  const start = tablePage * ROWS_PER_PAGE;
+  const pageRows = rows.slice(start, start + ROWS_PER_PAGE);
+  $('dataTable').querySelector('tbody').innerHTML = pageRows.map(r => '<tr>' + t.columns.map(c => '<td contenteditable onblur="editCell(' + r.id + ',\'' + esc(c.name) + '\',this.textContent)">' + esc(r[c.name]) + '</td>').join('') + '<td><button class="btn btn-sm" onclick="deleteRow(' + r.id + ')">Delete</button></td></tr>').join('') || '<tr><td colspan="' + (t.columns.length + 1) + '">No matching rows.</td></tr>';
+  const end = Math.min(total, start + ROWS_PER_PAGE);
+  const countEl = $('tableCount'); if (countEl) countEl.textContent = total ? 'Showing ' + (start + 1) + '–' + end + ' of ' + total.toLocaleString('en-US') + ' rows' : 'No rows';
+  const pagerEl = $('tablePager');
+  if (pagerEl) {
+    let nums = '';
+    const winStart = Math.max(0, Math.min(tablePage - 2, pages - 5));
+    for (let p = winStart; p < Math.min(pages, winStart + 5); p++) nums += '<button class="btn btn-sm' + (p === tablePage ? ' btn-green' : '') + '" onclick="setTablePage(' + p + ')">' + (p + 1) + '</button>';
+    pagerEl.innerHTML = '<button class="btn btn-sm" onclick="setTablePage(' + (tablePage - 1) + ')" ' + (tablePage === 0 ? 'disabled' : '') + '>← Prev</button>' + nums + '<button class="btn btn-sm" onclick="setTablePage(' + (tablePage + 1) + ')" ' + (tablePage >= pages - 1 ? 'disabled' : '') + '>Next →</button>';
+  }
   $('rowForm').innerHTML = t.columns.filter(c => c.name !== 'id').map(c => '<label><span class="code-col">' + colDefHtml(c) + '</span><input name="' + esc(c.name) + '" placeholder="' + esc(c.name) + '"></label>').join('') + '<button class="btn btn-green" type="submit">' + (editingId ? 'Save Changes' : 'Add Row') + '</button>';
   updateStats();
 }
@@ -489,21 +627,28 @@ function deleteSchemaColumn(table, col) {
 /* ---------- Auth ---------- */
 function renderSession() {
   const s = db.session;
-  const label = s ? 'Signed in: ' + s.name + ' (' + s.email + ')' : 'Signed out';
-  $('sessionLabel').textContent = label;
-  $('sessionInfo').textContent = label;
-  $('sessionFoot').textContent = label;
-  if (s) {
-    $('sidebarUserName').textContent = s.name;
-    $('sidebarUserEmail').textContent = s.email;
-    $('sidebarAvatar').textContent = (s.name || '?').charAt(0).toUpperCase();
-  } else {
-    $('sidebarUserName').textContent = 'Fikri';
-    $('sidebarUserEmail').textContent = 'owner • fikri@sallybaas.app';
-    $('sidebarAvatar').textContent = 'F';
-  }
+  const name = s ? s.name : 'Guest';
+  const role = s ? (s.role || 'viewer') : 'viewer';
+  const roleLabel = s ? role.charAt(0).toUpperCase() + role.slice(1) : 'Guest';
+  const initial = (name || '?').charAt(0).toUpperCase();
+  const setChip = (prefix) => {
+    const av = $(prefix + 'Avatar'), nm = $(prefix + 'UserName'), rl = $(prefix + 'UserRole');
+    if (av) av.textContent = initial;
+    if (nm) nm.textContent = name;
+    if (rl) rl.textContent = roleLabel;
+  };
+  setChip('topbar'); setChip('sidebar'); setChip('login');
+  const ddName = $('dropdownUserName'), ddEmail = $('dropdownUserEmail'), ddRole = $('dropdownUserRole');
+  if (ddName) ddName.textContent = name;
+  if (ddEmail) ddEmail.textContent = s ? s.email : 'Not logged in';
+  if (ddRole) ddRole.textContent = roleLabel;
+  const info = $('sessionInfo'), loginBtn = $('sessionLoginBtn');
+  if (info) info.hidden = !s;
+  if (loginBtn) loginBtn.hidden = !!s;
   applyRoleFilter();
 }
+function toggleUserMenu(e) { if (e) e.stopPropagation(); const d = $('userDropdown'); if (d) d.hidden = !d.hidden; }
+document.addEventListener('click', function (e) { const d = $('userDropdown'); if (d && !d.hidden && !e.target.closest('.user-menu')) d.hidden = true; });
 async function loginUser(e) {
   e.preventDefault();
   const email = $('loginEmail').value.trim().toLowerCase();
@@ -522,7 +667,7 @@ function googleLogin() {
   db.session = { email: u.email, name: u.name, role: u.role || 'owner' }; save(); renderSession();
   log('AUTH', 'Login succeeded via Google: fikri@sallybaas.app'); toast('Signed in with Google as Fikri');
 }
-function logoutUser() { db.session = null; save(); renderSession(); toast('Signed out'); log('AUTH', 'Logout'); }
+function logoutUser() { const d = $('userDropdown'); if (d) d.hidden = true; db.session = null; save(); renderSession(); toast('Signed out'); log('AUTH', 'Logout'); }
 async function changePassword(e) {
   e.preventDefault();
   if (!db.session) return toast('Sign in first to change your password');
@@ -1037,7 +1182,8 @@ function renderBackups() {
 function exportBackup() {
   const name = ($('backupName').value.trim() || 'sally-baas-backup-' + new Date().toISOString().slice(0, 10)) + '.json';
   const json = JSON.stringify(db, null, 2);
-  db.backups.unshift({ name, created: new Date().toLocaleString('en-GB'), size: fmtKB(json.length), data: json });
+  db.backups.unshift({ name, created: new Date().toLocaleString('en-GB'), size: fmtMB(databaseBytes()), data: json });
+  db.backups.forEach((b, i) => { if (i > 1) b.data = null; });
   db.backups = db.backups.slice(0, 20);
   save(); download(name, json, 'application/json'); renderBackups();
   log('POST', 'Backup exported: ' + name); toast('Backup exported and downloaded');
@@ -1091,9 +1237,9 @@ function deleteMember(id) {
 function renderBilling() {
   const lim = planLimits();
   $('planName').textContent = lim.label + ' Plan';
-  const dbBytes = JSON.stringify(db.tables).length;
+  const dbBytes = databaseBytes();
   const stBytes = storageBytes();
-  $('billDb').textContent = fmtKB(dbBytes) + ' / ' + lim.dbMB + ' MB';
+  $('billDb').textContent = fmtMB(dbBytes) + ' / ' + lim.dbMB + ' MB';
   $('billDbBar').style.width = Math.min(100, dbBytes / (lim.dbMB * 1024 * 1024) * 100) + '%';
   $('billStorage').textContent = fmtKB(stBytes) + ' / ' + lim.storageGB + ' GB';
   $('billStorageBar').style.width = Math.min(100, stBytes / (lim.storageGB * 1024 * 1024 * 1024) * 100) + '%';
