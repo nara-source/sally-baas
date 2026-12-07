@@ -49,8 +49,8 @@
     </nav>
     <div class="sidebar-foot">
       <div class="usage"><div class="usage-top"><span>Database</span><span id="usagePct">0%</span></div><div class="usage-bar"><div id="usageFill"></div></div><span class="usage-txt">512 MB included • upgrade for more</span></div>
-      <div class="user-chip"><span class="avatar" id="sidebarAvatar">R</span><div class="nav-text"><b id="sidebarUserName">Rida</b><small id="sidebarUserEmail">owner • f***53@gmail.com</small></div><span class="badge badge-green" id="sidebarRole">owner</span></div>
-      <p class="hint nav-text" id="sessionFoot">Not signed in</p>
+      <div class="user-chip"><span class="avatar" id="sidebarAvatar">F</span><div class="nav-text"><b id="sidebarUserName">Fikri</b><small id="sidebarUserEmail">owner • fikri@sallybaas.app</small></div><span class="badge badge-green" id="sidebarRole">owner</span></div>
+      <p class="hint nav-text" id="sessionFoot">Signed in: Fikri (fikri@sallybaas.app)</p>
     </div>
   </aside>
   <main class="main">
@@ -58,7 +58,7 @@
       <button class="btn hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
       <div class="topbar-title"><h1 id="pageTitle">Overview</h1><p id="pageSub">Monitor your project health in real time.</p></div>
       <div class="top-actions">
-        <span class="status-pill" id="sessionChip"><span class="pulse"></span> <span id="sessionLabel">Not signed in</span></span>
+        <span class="status-pill" id="sessionChip"><span class="pulse"></span> <span id="sessionLabel">Signed in: Fikri (fikri@sallybaas.app)</span></span>
         <span class="status-pill">● <b id="reqPerSec">0</b> req/sec</span>
         <button class="btn btn-green" onclick="simulateTraffic()">+ Generate Traffic</button>
       </div>
@@ -141,14 +141,15 @@
 
     <section class="page" id="page-auth">
       <div class="card">
-        <div class="card-head"><h3>Login</h3><span id="sessionInfo" class="tag-live">Not signed in</span></div>
+        <div class="card-head"><h3>Login</h3><span id="sessionInfo" class="tag-live">Signed in: Fikri (fikri@sallybaas.app)</span></div>
+        <button class="btn" type="button" onclick="googleLogin()" style="width:100%;margin-bottom:12px">Continue with Google</button>
         <form class="form-grid" onsubmit="loginUser(event)">
-          <label>Email<input required type="email" id="loginEmail" placeholder="rida@sallybaas.app" value="rida@sallybaas.app"></label>
+          <label>Email<input required type="email" id="loginEmail" placeholder="fikri@sallybaas.app" value="fikri@sallybaas.app"></label>
           <label>Password<input required type="password" id="loginPass" placeholder="sally123"></label>
           <button class="btn btn-green" type="submit">Login</button>
           <button class="btn" type="button" onclick="logoutUser()">Logout</button>
         </form>
-        <p class="hint">Accounts: Rida (rida@sallybaas.app / sally123), Sally (sally@sallybaas.app / sally123), Budi (budi@sallybaas.app / sally123), Dewi (dewi@sallybaas.app / sally123). Passwords are stored only as hashes in the browser.</p>
+        <p class="hint">Accounts: Fikri (fikri@sallybaas.app / sally123), Rida (rida@sallybaas.app / sally123), Sally (sally@sallybaas.app / sally123), Budi (budi@sallybaas.app / sally123), Dewi (dewi@sallybaas.app / sally123). Passwords are stored only as hashes in the browser.</p>
       </div>
       <div class="card">
         <div class="card-head"><h3>Change Password</h3></div>

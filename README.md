@@ -51,7 +51,8 @@ Overview page, and the chart, live log, and request counters keep moving.
 
 | Name | Email | Password | Role |
 |---|---|---|---|
-| Rida | rida@sallybaas.app | sally123 | owner |
+| Fikri | fikri@sallybaas.app | sally123 | owner |
+| Rida | rida@sallybaas.app | sally123 | admin |
 | Sally | sally@sallybaas.app | sally123 | editor |
 | Budi | budi@sallybaas.app | sally123 | viewer |
 | Dewi | dewi@sallybaas.app | sally123 | admin |
