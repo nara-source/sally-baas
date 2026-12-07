@@ -55,14 +55,15 @@ function seed() {
         { id: 6, customer: 'Rian', total: 64000, status: 'processing' } ] }
     },
     users: [
-      { id: 1, name: 'Rida', email: 'rida@sallybaas.app', provider: 'email', confirmed: true, created: '2026-12-01', role: 'owner', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
-      { id: 2, name: 'Sally', email: 'sally@sallybaas.app', provider: 'email', confirmed: true, created: '2026-12-03', role: 'editor', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
-      { id: 3, name: 'Budi', email: 'budi@sallybaas.app', provider: 'email', confirmed: false, created: '2026-12-06', role: 'viewer', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
-      { id: 4, name: 'Dewi', email: 'dewi@sallybaas.app', provider: 'email', confirmed: true, created: '2026-12-02', role: 'admin', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
-      { id: 5, name: 'Andi', email: 'andi@sallybaas.app', provider: 'google', confirmed: true, created: '2026-12-04', role: 'viewer', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
-      { id: 6, name: 'Maya', email: 'maya@sallybaas.app', provider: 'email', confirmed: true, created: '2026-12-05', role: 'editor', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
-      { id: 7, name: 'Kirana', email: 'kirana@sallybaas.app', provider: 'email', confirmed: false, created: '2026-12-07', role: 'viewer', passHash: simpleHash('sally123'), hashAlgo: 'simple' } ],
-    session: null,
+      { id: 1, name: 'Fikri', email: 'fikri@sallybaas.app', provider: 'google', confirmed: true, created: '2026-12-01', role: 'owner', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
+      { id: 2, name: 'Rida', email: 'rida@sallybaas.app', provider: 'email', confirmed: true, created: '2026-12-01', role: 'admin', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
+      { id: 3, name: 'Sally', email: 'sally@sallybaas.app', provider: 'email', confirmed: true, created: '2026-12-03', role: 'editor', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
+      { id: 4, name: 'Budi', email: 'budi@sallybaas.app', provider: 'email', confirmed: false, created: '2026-12-06', role: 'viewer', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
+      { id: 5, name: 'Dewi', email: 'dewi@sallybaas.app', provider: 'email', confirmed: true, created: '2026-12-02', role: 'admin', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
+      { id: 6, name: 'Andi', email: 'andi@sallybaas.app', provider: 'google', confirmed: true, created: '2026-12-04', role: 'viewer', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
+      { id: 7, name: 'Maya', email: 'maya@sallybaas.app', provider: 'email', confirmed: true, created: '2026-12-05', role: 'editor', passHash: simpleHash('sally123'), hashAlgo: 'simple' },
+      { id: 8, name: 'Kirana', email: 'kirana@sallybaas.app', provider: 'email', confirmed: false, created: '2026-12-07', role: 'viewer', passHash: simpleHash('sally123'), hashAlgo: 'simple' } ],
+    session: { email: 'fikri@sallybaas.app', name: 'Fikri', role: 'owner' },
     buckets: [ { name: 'avatars', public: true }, { name: 'uploads', public: false }, { name: 'media', public: true } ],
     files: [
       { name: 'avatar-rida.png', bucket: 'avatars', size: '48 KB', sizeBytes: 49152, type: 'image/png', data: null, created: '2026-12-05' },
@@ -108,14 +109,16 @@ function seed() {
       { id: 5, name: 'add status column to orders', sql: 'ALTER TABLE orders ADD COLUMN status text;', applied: false, created: '2026-12-08' } ],
     backups: [],
     team: [
-      { id: 1, name: 'Rida', email: 'rida@sallybaas.app', role: 'owner', status: 'active' },
-      { id: 2, name: 'Sally', email: 'sally@sallybaas.app', role: 'editor', status: 'active' },
-      { id: 3, name: 'Budi', email: 'budi@sallybaas.app', role: 'viewer', status: 'invited' },
-      { id: 4, name: 'Dewi', email: 'dewi@sallybaas.app', role: 'admin', status: 'active' },
-      { id: 5, name: 'Maya', email: 'maya@sallybaas.app', role: 'editor', status: 'active' } ],
+      { id: 1, name: 'Fikri', email: 'fikri@sallybaas.app', role: 'owner', status: 'active' },
+      { id: 2, name: 'Rida', email: 'rida@sallybaas.app', role: 'admin', status: 'active' },
+      { id: 3, name: 'Sally', email: 'sally@sallybaas.app', role: 'editor', status: 'active' },
+      { id: 4, name: 'Budi', email: 'budi@sallybaas.app', role: 'viewer', status: 'invited' },
+      { id: 5, name: 'Dewi', email: 'dewi@sallybaas.app', role: 'admin', status: 'active' },
+      { id: 6, name: 'Maya', email: 'maya@sallybaas.app', role: 'editor', status: 'active' } ],
     logs: [
       { t: '09:41:12', type: 'GET', msg: 'GET /rest/v1/profiles — 200 OK' },
       { t: '09:41:09', type: 'POST', msg: 'POST /rest/v1/orders — 201 Created' },
+      { t: '09:41:20', type: 'AUTH', msg: 'Login succeeded via Google: fikri@sallybaas.app' },
       { t: '09:40:58', type: 'AUTH', msg: 'Login succeeded: rida@sallybaas.app' },
       { t: '09:40:41', type: 'GET', msg: 'GET /rest/v1/products?stock=gt.0 — 200 OK' },
       { t: '09:40:22', type: 'SQL', msg: 'SQL executed: select * from orders where status = ...' },
@@ -163,7 +166,9 @@ try { db = JSON.parse(localStorage.getItem(LS)) || seed(); } catch (e) { db = se
   mergeRows('products', f.tables.products.rows);
   mergeRows('orders', f.tables.orders.rows);
   f.users.forEach(u => { if (!db.users.some(x => x.email === u.email)) db.users.push(u); });
-  db.users.forEach(u => { if (!u.role) u.role = u.email === 'rida@sallybaas.app' ? 'owner' : 'viewer'; if (!u.passHash) { u.passHash = simpleHash('sally123'); u.hashAlgo = 'simple'; } });
+  if (!db.session || !db.session.email) db.session = { email: 'fikri@sallybaas.app', name: 'Fikri', role: 'owner' };
+  db.users.forEach(u => { if (u.email === 'rida@sallybaas.app' && u.role === 'owner') u.role = 'admin'; if (u.email === 'fikri@sallybaas.app') { u.role = 'owner'; u.provider = 'google'; } if (!u.role) u.role = u.email === 'fikri@sallybaas.app' ? 'owner' : 'viewer'; if (!u.passHash) { u.passHash = simpleHash('sally123'); u.hashAlgo = 'simple'; } });
+  db.team.forEach(m => { if (m.email === 'rida@sallybaas.app' && m.role === 'owner') m.role = 'admin'; if (m.email === 'fikri@sallybaas.app') m.role = 'owner'; });
   f.buckets.forEach(b => { if (!db.buckets.some(x => x.name === b.name)) db.buckets.push(b); });
   f.files.forEach(fl => { if (!db.files.some(x => x.name === fl.name)) db.files.push(fl); });
   f.channels.forEach(c => { if (!db.channels.some(x => x.name === c.name)) db.channels.push(c); });
@@ -484,7 +489,7 @@ function deleteSchemaColumn(table, col) {
 /* ---------- Auth ---------- */
 function renderSession() {
   const s = db.session;
-  const label = s ? 'Signed in: ' + s.name + ' (' + s.email + ')' : 'Not signed in';
+  const label = s ? 'Signed in: ' + s.name + ' (' + s.email + ')' : 'Signed out';
   $('sessionLabel').textContent = label;
   $('sessionInfo').textContent = label;
   $('sessionFoot').textContent = label;
@@ -493,9 +498,9 @@ function renderSession() {
     $('sidebarUserEmail').textContent = s.email;
     $('sidebarAvatar').textContent = (s.name || '?').charAt(0).toUpperCase();
   } else {
-    $('sidebarUserName').textContent = 'Rida';
-    $('sidebarUserEmail').textContent = 'owner • f***53@gmail.com';
-    $('sidebarAvatar').textContent = 'R';
+    $('sidebarUserName').textContent = 'Fikri';
+    $('sidebarUserEmail').textContent = 'owner • fikri@sallybaas.app';
+    $('sidebarAvatar').textContent = 'F';
   }
   applyRoleFilter();
 }
@@ -510,6 +515,12 @@ async function loginUser(e) {
   if (u.hashAlgo !== 'sha256') { const h = await sha256Hex(pass); if (h.startsWith('sha256-')) { u.passHash = h; u.hashAlgo = 'sha256'; } }
   db.session = { email: u.email, name: u.name, role: u.role || 'viewer' }; save(); renderSession();
   log('AUTH', 'Login succeeded: ' + email); toast('Hello, ' + u.name);
+}
+function googleLogin() {
+  const u = db.users.find(x => x.email === 'fikri@sallybaas.app');
+  if (!u) { toast('Fikri account not found'); return; }
+  db.session = { email: u.email, name: u.name, role: u.role || 'owner' }; save(); renderSession();
+  log('AUTH', 'Login succeeded via Google: fikri@sallybaas.app'); toast('Signed in with Google as Fikri');
 }
 function logoutUser() { db.session = null; save(); renderSession(); toast('Signed out'); log('AUTH', 'Logout'); }
 async function changePassword(e) {
