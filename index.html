@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sally BaaS — Backend as a Service</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -49,8 +49,7 @@
     </nav>
     <div class="sidebar-foot">
       <div class="usage"><div class="usage-top"><span>Database</span><span id="usagePct">0%</span></div><div class="usage-bar"><div id="usageFill"></div></div><span class="usage-txt">512 MB included • upgrade for more</span></div>
-      <div class="user-chip"><span class="avatar" id="sidebarAvatar">F</span><div class="nav-text"><b id="sidebarUserName">Fikri</b><small id="sidebarUserEmail">owner • fikri@sallybaas.app</small></div><span class="badge badge-green" id="sidebarRole">owner</span></div>
-      <p class="hint nav-text" id="sessionFoot">Signed in: Fikri (fikri@sallybaas.app)</p>
+      <div class="user-chip"><span class="avatar" id="sidebarAvatar">F</span><div class="nav-text"><b id="sidebarUserName">Fikri</b><small id="sidebarUserRole">Owner</small></div></div>
     </div>
   </aside>
   <main class="main">
@@ -58,7 +57,13 @@
       <button class="btn hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
       <div class="topbar-title"><h1 id="pageTitle">Overview</h1><p id="pageSub">Monitor your project health in real time.</p></div>
       <div class="top-actions">
-        <span class="status-pill" id="sessionChip"><span class="pulse"></span> <span id="sessionLabel">Signed in: Fikri (fikri@sallybaas.app)</span></span>
+        <div class="user-menu">
+          <button class="user-chip topbar-chip" id="topbarUserChip" onclick="toggleUserMenu(event)" aria-label="Account menu"><span class="avatar" id="topbarAvatar">F</span><span class="user-chip-text"><b id="topbarUserName">Fikri</b><small id="topbarUserRole">Owner</small></span><span class="proj-arrow">▾</span></button>
+          <div class="user-dropdown" id="userDropdown" hidden>
+            <div class="user-dropdown-head"><b id="dropdownUserName">Fikri</b><small id="dropdownUserEmail">fikri@sallybaas.app</small><span class="badge badge-green" id="dropdownUserRole">Owner</span></div>
+            <button class="btn btn-sm" onclick="logoutUser()">Sign out</button>
+          </div>
+        </div>
         <span class="status-pill">● <b id="reqPerSec">0</b> req/sec</span>
         <button class="btn btn-green" onclick="simulateTraffic()">+ Generate Traffic</button>
       </div>
@@ -107,8 +112,8 @@
     <section class="page" id="page-tables">
       <div class="card">
         <div class="card-head"><h3>Table Editor</h3>
-          <div class="row-gap"><select id="tableSelect" onchange="renderTable()"></select>
-          <input id="tableSearch" placeholder="Search rows…" oninput="renderTable()" style="width:180px">
+          <div class="row-gap"><select id="tableSelect" onchange="tablePage=0;renderTable()"></select>
+          <input id="tableSearch" placeholder="Search rows…" oninput="tablePage=0;renderTable()" style="width:180px">
           <button class="btn btn-sm" onclick="addColumn()">+ Column</button>
           <button class="btn btn-sm" onclick="deleteColumn()">Delete Column</button>
           <button class="btn btn-sm btn-green" onclick="openAddRow()">+ Add Row</button>
@@ -116,6 +121,7 @@
           <button class="btn btn-sm btn-danger" onclick="deleteCurrentTable()">Delete Table</button></div>
         </div>
         <div class="table-wrap"><table id="dataTable"><thead></thead><tbody></tbody></table></div>
+        <div class="row-gap" style="margin-top:10px;justify-content:space-between;align-items:center"><span id="tableCount" class="hint"></span><span id="tablePager" class="row-gap"></span></div>
         <p class="hint">Click a column header to sort • Click a cell to edit • Changes save automatically in the browser (localStorage) and trigger a Realtime event.</p>
       </div>
       <div class="card">
@@ -141,7 +147,7 @@
 
     <section class="page" id="page-auth">
       <div class="card">
-        <div class="card-head"><h3>Login</h3><span id="sessionInfo" class="tag-live">Signed in: Fikri (fikri@sallybaas.app)</span></div>
+        <div class="card-head"><h3>Login</h3><span id="sessionInfo" class="user-chip" style="margin-top:0"><span class="avatar" id="loginAvatar">F</span><span class="user-chip-text"><b id="loginUserName">Fikri</b><small id="loginUserRole">Owner</small></span></span><button id="sessionLoginBtn" class="btn btn-sm btn-green" onclick="document.getElementById('loginEmail').focus()" hidden>Login</button></div>
         <button class="btn" type="button" onclick="googleLogin()" style="width:100%;margin-bottom:12px">Continue with Google</button>
         <form class="form-grid" onsubmit="loginUser(event)">
           <label>Email<input required type="email" id="loginEmail" placeholder="fikri@sallybaas.app" value="fikri@sallybaas.app"></label>
@@ -423,6 +429,6 @@
   </main>
 </div>
 <div id="toast"></div>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
