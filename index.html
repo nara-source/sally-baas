@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sally BaaS — Backend as a Service</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app">
+  <div class="overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-mark">S</div>
+      <div class="logo-text"><div class="logo-name">Sally BaaS</div><div class="logo-sub">Backend as a Service</div></div>
+      <span class="pro-badge">PRO</span>
+      <button class="btn btn-sm rail-toggle" id="railToggle" onclick="toggleRail()" aria-label="Toggle sidebar" title="Toggle sidebar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn btn-sm sidebar-close" onclick="closeSidebar()" aria-label="Close menu">✕</button>
+    </div>
+    <div class="project-switch" onclick="switchProject()">
+      <span class="proj-dot"></span>
+      <span id="projectNameLabel" class="nav-text">my-awesome-app</span>
+      <span class="proj-arrow">▾</span>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">PROJECT</div>
+      <button class="nav-item active" data-page="overview" data-roles="all" data-tip="Overview" onclick="showPage('overview')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="nav-text">Overview</span><span class="live-dot"></span></button>
+      <button class="nav-item" data-page="tables" data-roles="all" data-tip="Table Editor" onclick="showPage('tables')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg><span class="nav-text">Table Editor</span></button>
+      <button class="nav-item" data-page="schema" data-roles="owner,admin,editor" data-tip="Database / Schema" onclick="showPage('schema')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span class="nav-text">Database / Schema</span></button>
+      <button class="nav-item" data-page="auth" data-roles="owner,admin,editor" data-tip="Authentication" onclick="showPage('auth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span class="nav-text">Authentication</span><span class="count-badge" id="authCount">0</span></button>
+      <button class="nav-item" data-page="storage" data-roles="owner,admin,editor" data-tip="Storage" onclick="showPage('storage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg><span class="nav-text">Storage</span></button>
+      <button class="nav-item" data-page="sql" data-roles="all" data-tip="SQL Editor" onclick="showPage('sql')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg><span class="nav-text">SQL Editor</span></button>
+      <button class="nav-item" data-page="realtime" data-roles="owner,admin,editor" data-tip="Realtime" onclick="showPage('realtime')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M4.6 4.6a10.5 10.5 0 000 14.8M19.4 4.6a10.5 10.5 0 010 14.8"/></svg><span class="nav-text">Realtime</span><span class="live-dot"></span></button>
+      <div class="nav-label">DEVELOP</div>
+      <button class="nav-item" data-page="functions" data-roles="owner,admin,editor" data-tip="Edge Functions" onclick="showPage('functions')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg><span class="nav-text">Edge Functions</span><span class="count-badge" id="fnCount">0</span></button>
+      <button class="nav-item" data-page="functions" data-roles="owner,admin,editor" data-tip="Edge Secrets" onclick="showPage('functions');switchFnTab('secrets')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 4l3 3M14 7l3 3"/></svg><span class="nav-text">Edge Secrets</span><span class="count-badge" id="secretCount">0</span></button>
+      <button class="nav-item" data-page="rpc" data-roles="owner,admin,editor" data-tip="RPC Explorer" onclick="showPage('rpc')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 00-5.6 5L3 17.4V21h3.6l5.9-5.9a4 4 0 005-5.6L14 12.5l-2.5-2.5L14.5 6.5z"/></svg><span class="nav-text">RPC Explorer</span></button>
+      <button class="nav-item" data-page="policies" data-roles="owner,admin,editor" data-tip="Policies / RLS" onclick="showPage('policies')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="nav-text">Policies / RLS</span></button>
+      <button class="nav-item" data-page="migrations" data-roles="owner,admin,editor" data-tip="Migrations" onclick="showPage('migrations')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg><span class="nav-text">Migrations</span></button>
+      <button class="nav-item" data-page="api" data-roles="all" data-tip="API Docs &amp; Keys" onclick="showPage('api')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007.1 0l2.4-2.4a5 5 0 00-7.1-7.1l-1.2 1.2"/><path d="M14 10a5 5 0 00-7.1 0l-2.4 2.4a5 5 0 007.1 7.1l1.2-1.2"/></svg><span class="nav-text">API Docs &amp; Keys</span></button>
+      <button class="nav-item" data-page="logs" data-roles="all" data-tip="Logs" onclick="showPage('logs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span class="nav-text">Logs</span></button>
+      <div class="nav-label">MANAGE</div>
+      <button class="nav-item" data-page="backups" data-roles="owner,admin,editor" data-tip="Backups" onclick="showPage('backups')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg><span class="nav-text">Backups</span></button>
+      <button class="nav-item" data-page="team" data-roles="owner,admin" data-tip="Team &amp; Roles" onclick="showPage('team')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.7c2.8.3 5 2 5 4.3"/></svg><span class="nav-text">Team &amp; Roles</span></button>
+      <button class="nav-item" data-page="billing" data-roles="owner,admin" data-tip="Billing &amp; Usage" onclick="showPage('billing')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span class="nav-text">Billing &amp; Usage</span></button>
+      <button class="nav-item" data-page="settings" data-roles="owner,admin" data-tip="Settings" onclick="showPage('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.15-1.4l2-1.5-2-3.4-2.3 1a7 7 0 00-2.4-1.4L13.8 2h-3.6l-.35 2.6a7 7 0 00-2.4 1.4l-2.3-1-2 3.4 2 1.5a7 7 0 000 2.8l-2 1.5 2 3.4 2.3-1a7 7 0 002.4 1.4l.35 2.6h3.6l.35-2.6a7 7 0 002.4-1.4l2.3 1 2-3.4-2-1.5c.1-.45.15-.92.15-1.4z"/></svg><span class="nav-text">Settings</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="usage"><div class="usage-top"><span>Database</span><span id="usagePct">0%</span></div><div class="usage-bar"><div id="usageFill"></div></div><span class="usage-txt">512 MB included • upgrade for more</span></div>
+      <div class="user-chip"><span class="avatar" id="sidebarAvatar">R</span><div class="nav-text"><b id="sidebarUserName">Rida</b><small id="sidebarUserEmail">owner • f***53@gmail.com</small></div><span class="badge badge-green" id="sidebarRole">owner</span></div>
+      <p class="hint nav-text" id="sessionFoot">Not signed in</p>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="btn hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+      <div class="topbar-title"><h1 id="pageTitle">Overview</h1><p id="pageSub">Monitor your project health in real time.</p></div>
+      <div class="top-actions">
+        <span class="status-pill" id="sessionChip"><span class="pulse"></span> <span id="sessionLabel">Not signed in</span></span>
+        <span class="status-pill">● <b id="reqPerSec">0</b> req/sec</span>
+        <button class="btn btn-green" onclick="simulateTraffic()">+ Generate Traffic</button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <div class="stats">
+        <div class="stat"><span class="stat-label">API Requests <i class="up">▲ 12%</i></span><b id="statReq">0</b><small>Last 24 hours</small></div>
+        <div class="stat"><span class="stat-label">Database Size</span><b id="statDb">0 KB</b><small id="statRows">0 rows total</small></div>
+        <div class="stat"><span class="stat-label">Auth Users</span><b id="statUsers">0</b><small id="statNewUsers">+0 this week</small></div>
+        <div class="stat"><span class="stat-label">Storage Used</span><b id="statStorage">0 KB</b><small id="statFiles">0 files</small></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>Real-Time Traffic</h3><span class="tag-live">● LIVE</span><select id="trafficRange" onchange="resetChart()"><option value="60">60 seconds</option><option value="30">30 seconds</option></select></div>
+          <canvas id="trafficChart" height="180"></canvas>
+          <div class="legend"><span><i style="background:#3ecf8e"></i> GET</span><span><i style="background:#3b82f6"></i> POST</span><span><i style="background:#f59e0b"></i> Realtime</span><span><i style="background:#ef4444"></i> Error</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Live Request Log</h3><button class="btn btn-sm" onclick="clearLogs()">Clear</button></div>
+          <div id="liveLog" class="live-log"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>Your Tables</h3><button class="btn btn-sm btn-green" onclick="showPage('tables')">Open Table Editor →</button></div>
+          <div id="overviewTables" class="table-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Functions &amp; Migrations</h3><button class="btn btn-sm btn-green" onclick="showPage('functions')">Open Functions →</button></div>
+          <div id="overviewFuncs" class="table-list"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>Recent Activity</h3><button class="btn btn-sm" onclick="showPage('logs')">View All Logs →</button></div>
+          <div id="recentActivity" class="live-log"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Top Tables</h3><button class="btn btn-sm btn-green" onclick="showPage('schema')">Open Schema →</button></div>
+          <div id="topTables" class="table-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-tables">
+      <div class="card">
+        <div class="card-head"><h3>Table Editor</h3>
+          <div class="row-gap"><select id="tableSelect" onchange="renderTable()"></select>
+          <input id="tableSearch" placeholder="Search rows…" oninput="renderTable()" style="width:180px">
+          <button class="btn btn-sm" onclick="addColumn()">+ Column</button>
+          <button class="btn btn-sm" onclick="deleteColumn()">Delete Column</button>
+          <button class="btn btn-sm btn-green" onclick="openAddRow()">+ Add Row</button>
+          <button class="btn btn-sm" onclick="createTablePrompt()">+ New Table</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteCurrentTable()">Delete Table</button></div>
+        </div>
+        <div class="table-wrap"><table id="dataTable"><thead></thead><tbody></tbody></table></div>
+        <p class="hint">Click a column header to sort • Click a cell to edit • Changes save automatically in the browser (localStorage) and trigger a Realtime event.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Add / Edit Row</h3></div>
+        <form id="rowForm" class="form-grid" onsubmit="saveRow(event)"></form>
+      </div>
+    </section>
+
+    <section class="page" id="page-schema">
+      <div class="card">
+        <div class="card-head"><h3>Database / Schema</h3><span class="tag-live" id="schemaCount"></span></div>
+        <div id="schemaList" class="table-list"></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Create Table</h3></div>
+        <form class="form-grid" onsubmit="createTable(event)">
+          <label>Table name<input required id="schemaTableName" placeholder="orders"></label>
+          <label>Columns (comma-separated, name:type)<input required id="schemaTableCols" placeholder="id:integer, title:text, price:integer"></label>
+          <button class="btn btn-green" type="submit">Create Table</button>
+        </form>
+        <p class="hint">Supported types: integer, text, boolean, date, numeric. The id column is created automatically when missing.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-auth">
+      <div class="card">
+        <div class="card-head"><h3>Login</h3><span id="sessionInfo" class="tag-live">Not signed in</span></div>
+        <form class="form-grid" onsubmit="loginUser(event)">
+          <label>Email<input required type="email" id="loginEmail" placeholder="rida@sallybaas.app" value="rida@sallybaas.app"></label>
+          <label>Password<input required type="password" id="loginPass" placeholder="sally123"></label>
+          <button class="btn btn-green" type="submit">Login</button>
+          <button class="btn" type="button" onclick="logoutUser()">Logout</button>
+        </form>
+        <p class="hint">Accounts: Rida (rida@sallybaas.app / sally123), Sally (sally@sallybaas.app / sally123), Budi (budi@sallybaas.app / sally123), Dewi (dewi@sallybaas.app / sally123). Passwords are stored only as hashes in the browser.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Change Password</h3></div>
+        <form class="form-grid" onsubmit="changePassword(event)">
+          <label>Current password<input required type="password" id="changeOldPass" placeholder="Current password"></label>
+          <label>New password<input required type="password" id="changeNewPass" placeholder="At least 6 characters"></label>
+          <label>Repeat new password<input required type="password" id="changeConfirmPass" placeholder="Repeat new password"></label>
+          <button class="btn btn-green" type="submit">Change Password</button>
+        </form>
+        <p class="hint">Available after login. The new password works for the next login.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Authentication — Users</h3>
+          <div class="row-gap"><input id="authSearch" placeholder="Search email…" oninput="renderAuth()"><button class="btn btn-sm btn-green" onclick="openAddUser()">+ Add User</button></div>
+        </div>
+        <div class="table-wrap"><table id="authTable"><thead><tr><th>User</th><th>Email</th><th>Provider</th><th>Confirmed</th><th>Created</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Add User</h3></div>
+        <form class="form-grid" onsubmit="addUser(event)">
+          <label>Email<input required type="email" id="newEmail" placeholder="user@sallybaas.app"></label>
+          <label>Name<input required id="newName" placeholder="Full name"></label>
+          <label>Password<input required type="password" id="newPass" placeholder="At least 6 characters"></label>
+          <button class="btn btn-green" type="submit">Create User</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="page" id="page-storage">
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h3>Buckets</h3><button class="btn btn-sm btn-green" onclick="addBucket()">+ New Bucket</button></div><div id="bucketList" class="bucket-list"></div>
+          <div class="row-gap" style="margin-top:12px"><button class="btn btn-sm" onclick="toggleBucket()">Toggle Public / Private</button><button class="btn btn-sm btn-danger" onclick="deleteBucket()">Delete Active Bucket</button></div>
+        <p class="hint">A bucket can only be deleted when it is empty.</p></div>
+        <div class="card"><div class="card-head"><h3>Upload File</h3><span id="activeBucketLabel"></span></div>
+          <label class="dropzone" id="dropzone">Click / drag a file here<input type="file" id="fileInput" hidden onchange="uploadFile(event)"></label>
+          <p class="hint">Files up to 1 MB are stored with their content (base64) and can be downloaded again. Larger files store metadata only.</p>
+          <div id="fileList" class="file-list"></div>
+          <div id="filePreview" class="preview-box" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-sql">
+      <div class="card">
+        <div class="card-head"><h3>SQL Editor</h3>
+          <div class="row-gap"><button class="btn btn-sm" onclick="setSqlQuery('select')">SELECT</button><button class="btn btn-sm" onclick="setSqlQuery('count')">COUNT</button><button class="btn btn-sm" onclick="setSqlQuery('insert')">INSERT</button><button class="btn btn-sm" onclick="setSqlQuery('update')">UPDATE</button><button class="btn btn-sm" onclick="setSqlQuery('delete')">DELETE</button><button class="btn btn-sm btn-green" onclick="runSql()">▶ Run (Ctrl+Enter)</button></div>
+        </div>
+        <div class="code-editor" id="sqlEditorBox">
+          <pre class="code-highlight" aria-hidden="true"><code id="sqlHighlight"></code></pre>
+          <textarea id="sqlInput" spellcheck="false" oninput="highlightSql()" onkeydown="sqlKey(event)" onscroll="syncScroll()">select * from profiles;</textarea>
+          <div class="code-status"><span>SQL</span><span id="sqlMeta">1 line • 0 characters</span></div>
+        </div>
+        <div id="sqlResult"></div>
+        <div class="card-head" style="margin-top:14px"><h3>Query History</h3></div>
+        <div id="sqlHistory" class="history"></div>
+        <p class="hint">Supported: SELECT (specific columns, COUNT(*), WHERE with AND/OR and operators = != &gt; &lt; &gt;= &lt;= LIKE, ORDER BY ASC/DESC, LIMIT + OFFSET), INSERT, UPDATE, DELETE. DELETE without WHERE is rejected. Everything runs on the project data in localStorage.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Saved Queries</h3><span class="tag-live">Click to run</span></div>
+        <div id="sqlLibrary" class="query-list"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-realtime">
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h3>Channels</h3><button class="btn btn-sm btn-green" onclick="subscribeChannel()">+ Subscribe Channel</button></div><div id="channelList"></div></div>
+        <div class="card"><div class="card-head"><h3>Presence — Who Is Online</h3><span class="tag-live">● <span id="onlineCount">0</span> online</span></div><div id="presenceList"></div></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Broadcast Events</h3><button class="btn btn-sm" onclick="broadcastEvent()">Send Broadcast</button></div><div id="broadcastLog" class="live-log"></div><p class="hint">Broadcasts are recorded on this page and in the event list below.</p></div>
+      <div class="card"><div class="card-head"><h3>Realtime Events</h3><button class="btn btn-sm" onclick="clearRealtimeEvents()">Clear Events</button></div><div id="realtimeEvents" class="live-log"></div><p class="hint">All broadcasts and table changes appear here.</p></div>
+    </section>
+
+    <section class="page" id="page-functions">
+      <div class="fn-tabs" role="tablist">
+        <button class="fn-tab active" id="fnTabBtnFunctions" onclick="switchFnTab('functions')">Functions</button>
+        <button class="fn-tab" id="fnTabBtnSecrets" onclick="switchFnTab('secrets')">Secrets</button>
+        <span class="fn-tabs-note">Secrets are stored in the browser and available in function code through the <code>secrets</code> object.</span>
+      </div>
+
+      <div id="fnTabFunctions">
+        <div class="fn-layout">
+          <div class="card fn-list-card">
+            <div class="card-head"><h3>Function List</h3><span class="tag-live" id="fnCount2"></span></div>
+            <div id="fnList" class="fn-list"></div>
+            <button class="btn btn-green" onclick="focusFnForm()" style="margin-top:12px">+ New Function</button>
+            <p class="hint">Click a function to open it in the editor. Runs and last run are recorded per function.</p>
+          </div>
+          <div class="card fn-editor-card">
+            <div class="card-head"><h3>Function Editor</h3><span class="tag-live" id="fnEditingLabel">New function</span></div>
+            <form onsubmit="saveFunction(event)">
+              <div class="form-grid">
+                <label>Name<input required id="fnName" placeholder="hello-world"></label>
+                <label>Slug<input required id="fnSlug" placeholder="hello-world"></label>
+              </div>
+              <label class="code-label">Code — runs in the browser, with <code>args</code>, a read-only table snapshot <code>tables</code>, and <code>secrets</code></label>
+              <div class="code-editor fn-code-editor" id="fnEditorBox">
+                <div class="code-gutter" id="fnLineNumbers" aria-hidden="true">1</div>
+                <pre class="code-highlight fn-highlight" aria-hidden="true"><code id="fnHighlight"></code></pre>
+                <textarea id="fnCode" spellcheck="false" oninput="highlightFnCode()" onkeydown="fnKey(event)" onscroll="syncFnScroll()">return { hello: args.name || 'world' };</textarea>
+                <div class="code-status"><span>JavaScript — in-browser</span><span id="fnMeta">1 line • 0 characters</span></div>
+              </div>
+              <div class="row-gap" style="margin-top:12px">
+                <button class="btn btn-green" type="submit">Save Function</button>
+                <button class="btn" type="button" onclick="runFunctionFromEditor()">Run</button>
+                <button class="btn" type="button" onclick="clearFnForm()">Clear Form</button>
+                <button class="btn btn-danger" type="button" onclick="deleteEditingFunction()">Delete Function</button>
+              </div>
+            </form>
+            <p class="hint">Using a secret: <code>return { has_secret: !!secrets.API_KEY, prefix: (secrets.API_KEY || '').slice(0, 6) };</code> Only run code from sources you trust.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Run Function</h3></div>
+          <div class="form-grid">
+            <label>Function<select id="fnRunSelect"></select></label>
+            <label>JSON arguments<input id="fnRunArgs" value='{"name":"Rida"}'></label>
+            <button class="btn btn-green" onclick="runFunction()">Run</button>
+          </div>
+          <div id="fnOutput" class="code-block" style="margin-top:12px"><pre><code>No output yet. Select a function, fill in the JSON arguments, then press Run.</code></pre></div>
+          <div class="card-head" style="margin-top:14px"><h3>Function Log</h3></div>
+          <div id="fnLog" class="live-log"></div>
+        </div>
+      </div>
+
+      <div id="fnTabSecrets" style="display:none">
+        <div class="card">
+          <div class="card-head"><h3>Edge Secrets</h3><span class="tag-live" id="secretCount2"></span></div>
+          <div id="secretList" class="table-list"></div>
+          <p class="hint">A secret value is never shown in full unless Show is pressed. Secrets are used in function code through <code>secrets.SECRET_NAME</code>, such as <code>secrets.API_KEY</code>.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Add Secret</h3></div>
+          <form class="form-grid" onsubmit="addSecret(event)">
+            <label>Secret name<input required id="secretName" placeholder="API_KEY" style="text-transform:uppercase"></label>
+            <label>Secret value<input required id="secretValue" placeholder="Secret value, such as an API key"></label>
+            <button class="btn btn-green" type="submit">Save Secret</button>
+          </form>
+          <p class="hint">Names use uppercase letters, numbers, and underscores (such as: API_KEY, DB_TOKEN). Secrets are stored in localStorage with the rest of the dashboard data.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-rpc">
+      <div class="card"><div class="card-head"><h3>RPC Explorer</h3></div>
+        <div id="rpcList" class="table-list"></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>RPC Definitions</h3></div>
+        <div id="rpcDefList" class="code-block"><pre><code id="rpcDefCode"></code></pre></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Call RPC Function</h3></div>
+        <div class="form-grid">
+          <label>Function<select id="rpcSelect" onchange="renderRpcArgs()"></select></label>
+          <label>JSON arguments<input id="rpcArgs" value="{}"></label>
+          <button class="btn btn-green" onclick="callRpc()">▶ Call</button>
+        </div>
+        <div id="rpcOutput" class="code-block" style="margin-top:12px"><pre><code>No result yet.</code></pre></div>
+        <p class="hint">RPC calls are computed from the project data in localStorage: user count, total stock value, profile search, and table statistics.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-policies">
+      <div class="card">
+        <div class="card-head"><h3>Policies / RLS</h3><span class="tag-live">Row Level Security</span></div>
+        <div class="table-wrap"><table id="policyTable"><thead><tr><th>Name</th><th>Table</th><th>Action</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+        <p class="hint">Policies are recorded and shown here, and enforced by the dashboard when data is read or written.</p>
+      </div>
+      <div class="card"><div class="card-head"><h3>Add Policy</h3></div>
+        <form class="form-grid" onsubmit="addPolicy(event)">
+          <label>Name<input required id="policyName" placeholder="profiles read for everyone"></label>
+          <label>Table<select id="policyTableSel"></select></label>
+          <label>Action<select id="policyAction"><option>SELECT</option><option>INSERT</option><option>UPDATE</option><option>DELETE</option><option>ALL</option></select></label>
+          <label>Role<select id="policyRole"><option>anon</option><option>authenticated</option><option>admin</option></select></label>
+          <button class="btn btn-green" type="submit">Add Policy</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="page" id="page-migrations">
+      <div class="card">
+        <div class="card-head"><h3>Migrations</h3><button class="btn btn-sm btn-green" onclick="showPage('sql')">Open SQL Editor →</button></div>
+        <div id="migrationList" class="table-list"></div>
+        <p class="hint">Apply runs the migration SQL against the project data (supports ALTER TABLE ADD COLUMN and simple CREATE TABLE) and reports success or failure.</p>
+      </div>
+      <div class="card"><div class="card-head"><h3>Create Migration</h3></div>
+        <form class="form-grid" onsubmit="createMigration(event)">
+          <label>Migration name<input required id="migName" placeholder="add avatar column to profiles"></label>
+          <label>SQL<input required id="migSql" placeholder="ALTER TABLE profiles ADD COLUMN avatar text;"></label>
+          <button class="btn btn-green" type="submit">Create Migration</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="page" id="page-api">
+      <div class="card"><div class="card-head"><h3>Project API</h3></div>
+        <div class="kv"><span>Project URL</span><code id="apiUrl">https://my-awesome-app.sallybaas.app</code><button class="btn btn-sm" onclick="copyText('apiUrl')">Copy</button></div>
+        <div class="kv"><span>anon public key</span><code id="anonKey"></code><button class="btn btn-sm" onclick="copyText('anonKey')">Copy</button></div>
+        <div class="kv"><span>service_role key</span><code id="serviceKey">••••••••••••••••</code><button class="btn btn-sm" onclick="revealKey()">Show</button></div>
+        <button class="btn" onclick="regenerateKeys()">Regenerate Keys</button>
+      </div>
+      <div class="card"><div class="card-head"><h3>Code — JavaScript</h3></div>
+        <div class="code-block"><div class="code-bar"><span>javascript</span><button onclick="copyCode(this)">Copy</button></div>
+<pre class="code-highlight"><code id="jsSnippet"></code></pre></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Code — Python</h3></div>
+        <div class="code-block"><div class="code-bar"><span>python</span><button onclick="copyCode(this)">Copy</button></div>
+<pre class="code-highlight"><code id="pySnippet"></code></pre></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Code — REST (curl)</h3></div>
+        <div class="code-block"><div class="code-bar"><span>bash</span><button onclick="copyCode(this)">Copy</button></div>
+<pre class="code-highlight"><code id="curlSnippet"></code></pre></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-logs">
+      <div class="card"><div class="card-head"><h3>Logs</h3><select id="logFilter" onchange="renderLogs()"><option value="all">All</option><option value="GET">GET</option><option value="POST">POST</option><option value="ERROR">ERROR</option><option value="AUTH">AUTH</option><option value="SQL">SQL</option></select></div><div id="allLogs" class="live-log tall"></div></div>
+    </section>
+
+    <section class="page" id="page-backups">
+      <div class="card"><div class="card-head"><h3>Backups — Export / Import</h3></div>
+        <div class="form-grid">
+          <label>Backup name<input id="backupName" placeholder="backup-2026-12-08"></label>
+          <button class="btn btn-green" onclick="exportBackup()">Export JSON</button>
+          <label>Import JSON file<input type="file" id="importFile" accept=".json,application/json" onchange="importBackupFile(event)"></label>
+        </div>
+        <p class="hint">Export downloads the full project data (tables, users, functions, policies, migrations, and more) as one JSON file. Import replaces all data with the contents of that file and reloads every page.</p>
+        <div id="backupList" class="table-list" style="margin-top:12px"></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Import From Text</h3></div>
+        <textarea id="importText" rows="4" placeholder="Paste backup JSON here…" style="width:100%"></textarea>
+        <div class="row-gap" style="margin-top:10px"><button class="btn btn-green" onclick="importBackupText()">Import From Text</button><button class="btn btn-danger" onclick="resetProject()">Reset All Project Data</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-team">
+      <div class="card">
+        <div class="card-head"><h3>Team &amp; Roles</h3><span class="tag-live" id="teamCount"></span></div>
+        <div class="table-wrap"><table id="teamTable"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Invite Member</h3></div>
+        <form class="form-grid" onsubmit="inviteMember(event)">
+          <label>Name<input required id="inviteName" placeholder="Full name"></label>
+          <label>Email<input required type="email" id="inviteEmail" placeholder="member@sallybaas.app"></label>
+          <label>Role<select id="inviteRole"><option>viewer</option><option>editor</option><option>admin</option></select></label>
+          <button class="btn btn-green" type="submit">Invite</button>
+        </form>
+        <p class="hint">Roles: owner (full control), admin (manages everything), editor (changes data), viewer (read only). Invites are recorded in the team list. The owner cannot be removed.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-billing">
+      <div class="card"><div class="card-head"><h3>Billing &amp; Usage</h3><span class="tag-live" id="planName">PRO Plan</span></div>
+        <div class="usage"><div class="usage-top"><span>Database</span><span id="billDb">0 KB / 512 MB</span></div><div class="usage-bar"><div id="billDbBar"></div></div></div>
+        <div class="usage" style="margin-top:12px"><div class="usage-top"><span>Storage</span><span id="billStorage">0 KB / 1 GB</span></div><div class="usage-bar"><div id="billStorageBar"></div></div></div>
+        <div class="usage" style="margin-top:12px"><div class="usage-top"><span>API Requests</span><span id="billApi">0 / 1,000,000</span></div><div class="usage-bar"><div id="billApiBar"></div></div></div>
+        <button class="btn btn-green" onclick="upgradePlan()">Upgrade Plan</button>
+      </div>
+      <div class="card"><div class="card-head"><h3>Usage Summary</h3></div><div id="billingSummary" class="table-list"></div></div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="card"><div class="card-head"><h3>Project Settings</h3></div>
+        <form class="form-grid" onsubmit="saveSettings(event)">
+          <label>Project name<input id="setName" value="my-awesome-app"></label>
+          <label>Region<select id="setRegion"><option>Singapore (ap-southeast-1)</option><option>US East</option><option>Europe West</option></select></label>
+          <button class="btn btn-green" type="submit">Save</button>
+        </form>
+        <hr>
+        <h3 class="danger-title">Danger Zone</h3>
+        <button class="btn btn-danger" onclick="resetProject()">Reset All Project Data</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
